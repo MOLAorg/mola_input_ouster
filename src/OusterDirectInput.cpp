@@ -1405,7 +1405,6 @@ void OusterDirectInput::datasetUI_teleport(size_t timestep)
   teleportHere_ = timestep;
 }
 
-#if defined(MOLA_KERNEL_DATASET_UI_HAS_TIME)
 std::optional<double> OusterDirectInput::datasetUI_time() const
 {
   auto lck = mrpt::lockHelper(dataset_ui_mtx_);
@@ -1424,4 +1423,3 @@ std::optional<double> OusterDirectInput::datasetUI_total_time() const
   }
   return std::nullopt;
 }
-#endif

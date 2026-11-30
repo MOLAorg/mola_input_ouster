@@ -169,17 +169,15 @@ class OusterDirectInput : public RawDataSourceBase, public Dataset_UI
 #if defined(MOLA_KERNEL_DATASET_UI_HAS_ENABLED)
   bool datasetUI_enabled() const override;
 #endif
-  size_t datasetUI_size() const override;
-  size_t datasetUI_lastQueriedTimestep() const override;
-  double datasetUI_playback_speed() const override;
-  void   datasetUI_playback_speed(double speed) override;
-  bool   datasetUI_paused() const override;
-  void   datasetUI_paused(bool paused) override;
-  void   datasetUI_teleport(size_t timestep) override;
-#if defined(MOLA_KERNEL_DATASET_UI_HAS_TIME)
+  size_t                datasetUI_size() const override;
+  size_t                datasetUI_lastQueriedTimestep() const override;
+  double                datasetUI_playback_speed() const override;
+  void                  datasetUI_playback_speed(double speed) override;
+  bool                  datasetUI_paused() const override;
+  void                  datasetUI_paused(bool paused) override;
+  void                  datasetUI_teleport(size_t timestep) override;
   std::optional<double> datasetUI_time() const override;
   std::optional<double> datasetUI_total_time() const override;
-#endif
 
  protected:
   // See docs in base class
