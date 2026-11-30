@@ -75,7 +75,6 @@ announced) and lyrical, and rosdistro for rolling (no synced binaries for its pl
 
 | Gate | Used in | Provided by | First version | Added | In all active distros |
 |---|---|---|---|---|---|
-| `MOLA_KERNEL_DATASET_UI_HAS_TIME` | `OusterDirectInput.{h,cpp}` | mola_kernel | 3.2.1 | 2026-09-26 | yes: ready to remove |
 | `MOLA_KERNEL_DATASET_UI_HAS_ENABLED` | `OusterDirectInput.{h,cpp}` | mola_kernel | 3.3.1 | 2026-09-26 | no: lyrical (3.3.0) |
 
 Not listed: `$<TARGET_NAME_IF_EXISTS:OusterSDK::ouster_sensor>` in `CMakeLists.txt`, which
