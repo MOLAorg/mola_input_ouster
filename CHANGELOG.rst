@@ -2,6 +2,12 @@
 Changelog for package mola_input_ouster
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Fix the build of the bundled Ouster SDK when the toolchain adds its own -include options (`#4 <https://github.com/MOLAorg/mola_input_ouster/issues/4>`_)
+* Remove build compatibility code for old mola_kernel versions (`#5 <https://github.com/MOLAorg/mola_input_ouster/issues/5>`_)
+* Contributors: Dhruv Patel, Jose Luis Blanco-Claraco
+
 0.2.0 (2026-10-01)
 ------------------
 * ci: make scripts/release.py identical across repos by auto-discovering packages
