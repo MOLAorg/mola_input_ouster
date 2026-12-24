@@ -179,6 +179,10 @@ class OusterDirectInput : public RawDataSourceBase, public Dataset_UI
   std::optional<double> datasetUI_time() const override;
   std::optional<double> datasetUI_total_time() const override;
 
+  /** The time at which an IMU reading was taken, from its Ouster stamp [ns] and
+   *  how late such stamps are [s] (Params::imu_delay). */
+  static mrpt::Clock::time_point imuTimestamp(uint64_t nsec, double delay);
+
  protected:
   // See docs in base class
   void initialize_rds(const Yaml& cfg) override;
@@ -224,6 +228,12 @@ class OusterDirectInput : public RawDataSourceBase, public Dataset_UI
     // with the factory-calibrated intrinsic transforms.
     std::optional<mrpt::poses::CPose3D> lidar_sensor_pose_override;
     std::optional<mrpt::poses::CPose3D> imu_sensor_pose_override;
+
+    /// [s] How late the readings of the built-in IMU are with respect to the
+    /// points: subtracted from their stamps. Some models have a constant
+    /// delay of a few milliseconds, which matters when the sensor turns
+    /// abruptly, since the de-skew uses them.
+    double imu_delay = 0;
   };
   Params params_;
 

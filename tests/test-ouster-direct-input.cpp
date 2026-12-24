@@ -24,7 +24,6 @@
 #include <mrpt/core/Clock.h>
 #include <mrpt/poses/CPose3D.h>
 
-#include <chrono>
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
@@ -185,36 +184,35 @@ void testTimestampConversion()
 {
   std::cout << "-- Timestamp conversion --\n";
 
-  // A known Unix timestamp:
-  // 2025-01-01 00:00:00 UTC = 1735689600 seconds
-  constexpr uint64_t knownEpochSec  = 1735689600ULL;
-  constexpr uint64_t knownEpochNsec = knownEpochSec * 1'000'000'000ULL;
+  // 2025-01-01T00:00:00Z in seconds since the Unix epoch, given by the sensor in ns:
+  constexpr uint64_t knownEpochSec = 1735689600ULL;
+  const double       t             = mrpt::Clock::toDouble(
+                        mola::OusterDirectInput::imuTimestamp(knownEpochSec * 1'000'000'000ULL, 0));
 
-  // We can't call the anonymous-NS helper directly, but we can
-  // verify that the timestamp round-trip through mrpt::Clock is sane.
-  // Build the same conversion manually:
-  using namespace std::chrono;
-  const auto dur = nanoseconds(knownEpochNsec);
-  const auto tp  = std::chrono::time_point<std::chrono::system_clock, nanoseconds>(dur);
-  const auto mrptTp =
-      mrpt::Clock::time_point(duration_cast<mrpt::Clock::duration>(tp.time_since_epoch()));
-
-  const double mrptDouble = mrpt::Clock::toDouble(mrptTp);
-
-  // Should be very close to the known epoch (within 1 ms tolerance)
-  const double error = std::abs(mrptDouble - static_cast<double>(knownEpochSec));
+  const double error = std::abs(t - static_cast<double>(knownEpochSec));
   check(
       error < 0.001,
       "Timestamp 2025-01-01T00:00:00Z round-trips within 1 ms "
       "(error=" +
           std::to_string(error) + "s)");
 
-  // Zero timestamp should produce epoch (time_point at zero)
-  const auto   zeroTp     = mrpt::Clock::time_point(mrpt::Clock::duration(0));
-  const double zeroDouble = mrpt::Clock::toDouble(zeroTp);
-  check(
-      std::abs(zeroDouble) < 1.0,
-      "Zero nsec maps to near-epoch (got " + std::to_string(zeroDouble) + ")");
+  const double zero = mrpt::Clock::toDouble(mola::OusterDirectInput::imuTimestamp(0, 0));
+  check(std::abs(zero) < 1.0, "Zero nsec maps to near-epoch (got " + std::to_string(zero) + ")");
+}
+
+void testImuDelay()
+{
+  std::cout << "-- IMU delay --\n";
+
+  constexpr uint64_t stamp = 1735689600123456789ULL;
+  const auto         diff  = [](double delay)
+  {
+    return mrpt::Clock::toDouble(mola::OusterDirectInput::imuTimestamp(stamp, 0)) -
+           mrpt::Clock::toDouble(mola::OusterDirectInput::imuTimestamp(stamp, delay));
+  };
+  check(diff(0) == 0, "No delay: the stamp of the sensor");
+  check(std::abs(diff(0.0065) - 0.0065) < 1e-5, "A late IMU: an earlier stamp");
+  check(std::abs(diff(-0.002) + 0.002) < 1e-5, "An early one: a later stamp");
 }
 
 void testPoseStringParsing()
@@ -257,6 +255,7 @@ int main()
     testModuleRTTI();
     testYamlValidationMissingParams();
     testTimestampConversion();
+    testImuDelay();
     testPoseStringParsing();
 
     std::cout << "\n=== Results: " << testsPassed << " passed, " << testsFailed << " failed ===\n";

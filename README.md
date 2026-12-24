@@ -164,6 +164,7 @@ The most important ones:
 | `sensor_mounting_pose` | `0 0 0 0 0 0` | Pose of sensor housing on vehicle (`base_link` → `os_sensor`), `x y z yaw_deg pitch_deg roll_deg` |
 | `lidar_sensor_pose` | (auto) | Manual override: `base_link` → frame of the point coordinates (`os_sensor` unless the LUT changes) |
 | `imu_sensor_pose` | (auto) | Manual override: `base_link` → IMU frame (bypasses intrinsic composition) |
+| `imu_delay` | `0` | How late the IMU readings are with respect to the points [s]: subtracted from their stamps. About `0.0065` measured on Rev8 sensors |
 | `time_warp_scale` | `1.0` | Replay speed multiplier (PCAP/OSF) |
 | `start_paused` | `false` | Start the replay paused (PCAP/OSF) |
 | `decimate_columns` | `1` | Keep every N-th column of each scan (all modes) |
@@ -248,6 +249,7 @@ following the same conventions as `mola_lidar_odometry`:
 | `MOLA_DATASET_START_PAUSED` | `false` | Start the replay paused |
 | `OUSTER_DECIMATE_COLUMNS` | `1` | Keep every N-th column of each scan |
 | `OUSTER_DECIMATE_ROWS` | `1` | Keep every N-th row of each scan |
+| `OUSTER_IMU_DELAY` | `0` | How late the IMU readings are [s] (`imu_delay`) |
 | `SENSOR_POSE_{X,Y,Z,YAW,PITCH,ROLL}` | `0` | Sensor housing mounting extrinsics |
 
 ## Ouster SDK compatibility

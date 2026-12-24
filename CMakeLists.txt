@@ -85,11 +85,18 @@ if(NOT OusterSDK_FOUND)
         set(BUILD_OSF     ON  CACHE BOOL "" FORCE)
         set(BUILD_MAPPING OFF CACHE BOOL "" FORCE)
         set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+        # Not the tests of the SDK, but those of this package, below:
+        if(DEFINED BUILD_TESTING)
+            set(_OWN_TESTING ${BUILD_TESTING})
+        else()
+            set(_OWN_TESTING ON)
+        endif()
         set(BUILD_TESTING  OFF CACHE BOOL "" FORCE)
         set(BUILD_PCAP    ON  CACHE BOOL "" FORCE)
         # Let FindOusterSDK.cmake (inside the submodule) drive add_subdirectory
         list(APPEND CMAKE_MODULE_PATH "${_OUSTER_SDK_SUBMODULE_DIR}/cmake")
         find_package(OusterSDK REQUIRED)
+        set(BUILD_TESTING ${_OWN_TESTING} CACHE BOOL "" FORCE)
 
         # Explicit include paths for the bundled submodule.
         # ALIAS targets built in a subdirectory do not always propagate

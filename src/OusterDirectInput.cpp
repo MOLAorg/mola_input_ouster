@@ -104,6 +104,12 @@ mrpt::Clock::time_point ousterTsToMrpt(uint64_t nsec)
 
 }  // namespace
 
+mrpt::Clock::time_point OusterDirectInput::imuTimestamp(uint64_t nsec, double delay)
+{
+  return ousterTsToMrpt(static_cast<uint64_t>(
+      std::max<int64_t>(0, static_cast<int64_t>(nsec) - std::llround(1e9 * delay))));
+}
+
 // ============================================================================
 // Anonymous namespace: Ouster mat4d → CPose3D conversion
 // ============================================================================
@@ -314,6 +320,13 @@ void OusterDirectInput::initialize_rds(const Yaml& c)
   if (cfg.has("imu_sensor_pose"))
   {
     params_.imu_sensor_pose_override = parsePoseString(cfg["imu_sensor_pose"].as<std::string>());
+  }
+  if (cfg.has("imu_delay"))
+  {
+    params_.imu_delay = cfg["imu_delay"].as<double>();
+    ASSERTMSG_(
+        std::abs(params_.imu_delay) < 1.0,
+        mrpt::format("'imu_delay' is in seconds, and %f is too large.", params_.imu_delay));
   }
 
   // --- Validate ---
@@ -929,7 +942,7 @@ mrpt::obs::CObservationIMU::Ptr OusterDirectInput::imuToObservation(const uint8_
   auto obs         = mrpt::obs::CObservationIMU::Create();
   obs->sensorLabel = params_.imu_sensor_label;
   obs->sensorPose  = resolvedImuPose_;
-  obs->timestamp   = ousterTsToMrpt(tsNsec);
+  obs->timestamp   = imuTimestamp(tsNsec, params_.imu_delay);
 
   obs->set(mrpt::obs::IMU_X_ACC, laX);
   obs->set(mrpt::obs::IMU_Y_ACC, laY);
@@ -1237,7 +1250,7 @@ std::optional<OusterDirectInput::ReplayFrame> OusterDirectInput::readNextOsfFram
         auto imuObs         = mrpt::obs::CObservationIMU::Create();
         imuObs->sensorLabel = params_.imu_sensor_label;
         imuObs->sensorPose  = resolvedImuPose_;
-        imuObs->timestamp   = ousterTsToMrpt(imuTs(i));
+        imuObs->timestamp   = imuTimestamp(imuTs(i), params_.imu_delay);
 
         imuObs->set(mrpt::obs::IMU_X_ACC, static_cast<double>(imuAcc(i, 0)));
         imuObs->set(mrpt::obs::IMU_Y_ACC, static_cast<double>(imuAcc(i, 1)));
