@@ -47,6 +47,8 @@ modules:
 
       lidar_sensor_label: "${MOLA_LIDAR_NAME|lidar}"
       imu_sensor_label: "${MOLA_IMU_NAME|imu}"
+      # How late the IMU readings are with respect to the points [s]:
+      imu_delay: ${OUSTER_IMU_DELAY|0}
 
       # Pose of the Ouster sensor housing on the vehicle frame.
       sensor_mounting_pose: "${SENSOR_POSE_X|0} ${SENSOR_POSE_Y|0} ${SENSOR_POSE_Z|0} ${SENSOR_POSE_YAW|0} ${SENSOR_POSE_PITCH|0} ${SENSOR_POSE_ROLL|0}"
